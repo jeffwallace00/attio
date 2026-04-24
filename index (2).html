@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeff Wallace, Account Executive for Attio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #f7f4ef;
+    --attio-purple: #7c6aff;
+    --attio-light: #b8afff;
+    --warm-gray: #c8c2b8;
+    --mid-gray: #6b6660;
+    --rule: rgba(200, 194, 184, 0.2);
+    --card-bg: rgba(255,255,255,0.03);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.6;
+  }
+
+  .glow {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,106,255,0.12) 0%, transparent 70%);
+    top: -100px;
+    right: -150px;
+    pointer-events: none;
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(-80px, 120px) scale(1.15); }
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  nav {
+    padding: 28px 0;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.1s forwards;
+  }
+
+  .nav-identity {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .nav-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--white);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .nav-contact {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .nav-contact a,
+  .nav-contact span {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--white);
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-contact a:hover {
+    color: var(--attio-light);
+  }
+
+  .nav-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--attio-purple);
+    letter-spacing: 0.08em;
+    border: 1px solid rgba(124,106,255,0.3);
+    padding: 5px 12px;
+    border-radius: 2px;
+  }
+
+  @media (max-width: 520px) {
+    nav { flex-direction: column; align-items: flex-start; gap: 16px; }
+  }
+
+  .hero {
+    padding: 96px 0 72px;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--attio-light);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.25s forwards;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--attio-purple);
+  }
+
+  .hero-headline {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(42px, 6vw, 68px);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.35s forwards;
+  }
+
+  .hero-headline em {
+    font-style: italic;
+    color: var(--attio-light);
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--warm-gray);
+    max-width: 560px;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.5s forwards;
+    margin-bottom: 48px;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--attio-purple);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 14px 28px;
+    text-decoration: none;
+    border-radius: 3px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.65s forwards;
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .hero-cta:hover {
+    background: #6b59ee;
+    transform: translateY(-1px);
+  }
+
+  .hero-cta svg { transition: transform 0.2s; }
+  .hero-cta:hover svg { transform: translateX(4px); }
+
+  .divider {
+    height: 1px;
+    background: var(--rule);
+    margin: 0;
+  }
+
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid var(--rule);
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.8s forwards;
+  }
+
+  .stat {
+    padding: 32px 0;
+    border-right: 1px solid var(--rule);
+  }
+  .stat:last-child { border-right: none; }
+
+  .stat-number {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--mid-gray);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  section {
+    padding: 80px 0;
+    border-bottom: 1px solid var(--rule);
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--attio-purple);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 4vw, 40px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+  }
+
+  h2 em {
+    font-style: italic;
+    color: var(--attio-light);
+  }
+
+  p {
+    color: var(--warm-gray);
+    font-size: 16px;
+    line-height: 1.75;
+    margin-bottom: 16px;
+    max-width: 660px;
+  }
+
+  p strong {
+    color: var(--white);
+    font-weight: 500;
+  }
+
+  .crm-track {
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .crm-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 32px;
+    align-items: start;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--rule);
+    transition: background 0.2s;
+  }
+
+  .crm-row:first-child { border-top: 1px solid var(--rule); }
+
+  .crm-company {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--mid-gray);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding-top: 2px;
+  }
+
+  .crm-tool {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+
+  .crm-note {
+    font-size: 14px;
+    color: var(--warm-gray);
+    line-height: 1.6;
+    margin-bottom: 0;
+    max-width: 100%;
+  }
+
+  .why-list {
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .why-item {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .why-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--attio-purple);
+    padding-top: 3px;
+  }
+
+  .why-item h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .why-item p {
+    font-size: 15px;
+    margin-bottom: 0;
+  }
+
+  .proof-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2px;
+    margin-top: 40px;
+    background: var(--rule);
+  }
+
+  .proof-card {
+    background: var(--black);
+    padding: 28px 24px;
+  }
+
+  .proof-number {
+    font-family: 'DM Serif Display', serif;
+    font-size: 40px;
+    color: var(--attio-light);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .proof-desc {
+    font-size: 13px;
+    color: var(--warm-gray);
+    line-height: 1.6;
+    margin-bottom: 0;
+  }
+
+  .cta-section {
+    padding: 80px 0;
+    border-bottom: none;
+    text-align: left;
+  }
+
+  .cta-section h2 {
+    margin-bottom: 16px;
+  }
+
+  .cta-section p {
+    margin-bottom: 40px;
+  }
+
+  .cta-group {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--attio-purple);
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 14px 28px;
+    text-decoration: none;
+    border-radius: 3px;
+    transition: background 0.2s, transform 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-primary:hover { background: #6b59ee; transform: translateY(-1px); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--warm-gray);
+    font-size: 14px;
+    font-weight: 400;
+    padding: 14px 0;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(200,194,184,0.3);
+    font-family: 'DM Sans', sans-serif;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .btn-secondary:hover { color: var(--white); border-color: var(--white); }
+
+  footer {
+    padding: 32px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    opacity: 0.4;
+  }
+
+  footer span {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--mid-gray);
+    letter-spacing: 0.08em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .delay-1 { animation-delay: 0.9s; }
+  .delay-2 { animation-delay: 1.05s; }
+  .delay-3 { animation-delay: 1.2s; }
+  .delay-4 { animation-delay: 1.35s; }
+
+  @media (max-width: 640px) {
+    .stats-bar { grid-template-columns: 1fr 1fr; }
+    .proof-grid { grid-template-columns: 1fr; }
+    .hero-headline { font-size: 38px; }
+  }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<div class="container">
+  <nav>
+    <div class="nav-identity">
+      <span class="nav-logo">Jeff Wallace</span>
+      <div class="nav-contact">
+        <a href="mailto:jeffwallace00@gmail.com">jeffwallace00@gmail.com</a>
+        <span>310.339.4894</span>
+      </div>
+    </div>
+    <span class="nav-tag">Account Executive, Attio</span>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Application, 2026</div>
+    <h1 class="hero-headline">
+      I've lived inside<br>
+      the <em>problem</em><br>
+      you're solving.
+    </h1>
+    <p class="hero-sub">
+      14 years. Salesforce, HubSpot, Pipedrive. Millions in pipeline managed across every major CRM on the market. I know exactly what's broken, and I know why Attio is the answer.
+    </p>
+    <a href="playbook.html" class="hero-cta">
+      See my demo philosophy
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="container">
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-number">14+</div>
+      <div class="stat-label">Years B2B SaaS</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">6x</div>
+      <div class="stat-label">President's Club</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">$14M</div>
+      <div class="stat-label">Peak annual quota</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">3</div>
+      <div class="stat-label">CRMs, deeply</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <section class="delay-1">
+    <div class="section-label">The CRM problem, firsthand</div>
+    <h2>Every CRM I used was<br><em>built for someone else.</em></h2>
+    <p>
+      Not for me, the seller. Not for my manager trying to read pipeline. For the admin who configured it some time ago and the executive who wanted a report. <strong>The UX was an afterthought layered on top of a data model that predates the iPhone.</strong>
+    </p>
+    <p>
+      I watched teams spend more time logging activity than doing the work the activity was supposed to represent. I built workarounds. I trained reps on workarounds. I exceeded quota despite the tools, not because of them.
+    </p>
+
+    <div class="crm-track">
+      <div class="crm-row">
+        <div class="crm-company">Zillow<br>2012 to 2020</div>
+        <div>
+          <div class="crm-tool">Salesforce</div>
+          <p class="crm-note">Powerful on paper, a second job to maintain in practice. Co-created Zillow Flex while working around CRM limitations on attribution and multi-party deal tracking. The tool never kept pace with the product we were building.</p>
+        </div>
+      </div>
+      <div class="crm-row">
+        <div class="crm-company">Curbio<br>Post-Zillow</div>
+        <div>
+          <div class="crm-tool">HubSpot + Pipedrive</div>
+          <p class="crm-note">Two tools, two sources of truth. HubSpot for marketing, Pipedrive for pipeline. Every handoff between them was a manual reconciliation. Modern packaging, same broken core.</p>
+        </div>
+      </div>
+      <div class="crm-row">
+        <div class="crm-company">Side<br>2023 to present</div>
+        <div>
+          <div class="crm-tool">Salesforce, again</div>
+          <p class="crm-note">Same tool, different company, same friction. Nothing about the data model or the UX had meaningfully evolved in the decade since I first used it. That's the tell.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="container">
+  <section class="delay-2">
+    <div class="section-label">Why Attio</div>
+    <h2>The first CRM that looks<br>like it was built <em>this decade.</em></h2>
+
+    <div class="why-list">
+      <div class="why-item">
+        <div class="why-num">01</div>
+        <div>
+          <h3>The data model is finally right</h3>
+          <p>Attio treats relationships as the unit of work, not records. That's how sellers actually think. Contacts don't belong to accounts, they belong to relationships, and relationships are fluid. This is the foundational fix every other CRM has avoided.</p>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-num">02</div>
+        <div>
+          <h3>AI that's native, not bolted on</h3>
+          <p>Every legacy CRM has announced an "AI layer." It shows. Attio built AI into the architecture from the start. The difference between Ask Attio and Salesforce Einstein is the difference between a teammate and a tooltip. I'm Salesforce AI Certified, so I know exactly what the bolt-on version looks like.</p>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-num">03</div>
+        <div>
+          <h3>The buyer is someone I understand</h3>
+          <p>Ambitious GTM teams at high-growth companies. These are operators who've outpaced their tools, who've duct-taped Notion to HubSpot, who know something is broken but haven't had a category-defining alternative. I've been that operator. I know exactly what the sales conversation sounds like.</p>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-num">04</div>
+        <div>
+          <h3>This is the category-creation moment</h3>
+          <p>I was at Zillow when "proptech" wasn't a word yet. I co-created Zillow Flex before the market knew it wanted it. That billion-dollar product started as a scrappy bet on where the industry was heading. Attio is in the same moment, right before "AI-native CRM" becomes a category everyone claims to occupy. I want to help define it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="container">
+  <section class="delay-3">
+    <div class="section-label">Track record</div>
+    <h2>The receipts.</h2>
+
+    <div class="proof-grid">
+      <div class="proof-card">
+        <div class="proof-number">123%</div>
+        <p class="proof-desc">Consistent quota attainment floor. Most recent role: 150%+ in year one.</p>
+      </div>
+      <div class="proof-card">
+        <div class="proof-number">$1B</div>
+        <p class="proof-desc">Revenue generated from Zillow Flex, a product I co-created while carrying quota.</p>
+      </div>
+      <div class="proof-card">
+        <div class="proof-number">6x</div>
+        <p class="proof-desc">President's Club across three companies. Not a streak, a pattern.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="container">
+  <section class="cta-section delay-4">
+    <div class="section-label">Next step</div>
+    <h2>This is how I'd <em>run the demo.</em></h2>
+    <p>
+      How I'd approach an ideal Attio prospect, what I'd uncover in discovery, and how I'd connect their CRM pain to what Attio actually solves. It's the way I think, not a pitch script.
+    </p>
+    <div class="cta-group">
+      <a href="playbook.html" class="btn-primary">
+        View the demo playbook
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="mailto:jeffwallace00@gmail.com" class="btn-secondary">
+        jeffwallace00@gmail.com
+      </a>
+    </div>
+  </section>
+</div>
+
+<div class="container">
+  <footer>
+    <span>Jeff Wallace, Carlsbad, CA</span>
+    <span>310-339-4894</span>
+  </footer>
+</div>
+
+</body>
+</html>

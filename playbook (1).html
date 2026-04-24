@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo Playbook, Jeff Wallace for Attio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #f7f4ef;
+    --attio-purple: #7c6aff;
+    --attio-light: #b8afff;
+    --warm-gray: #c8c2b8;
+    --mid-gray: #6b6660;
+    --rule: rgba(200, 194, 184, 0.18);
+    --green: #4adb8a;
+    --amber: #f5c842;
+  }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  .glow {
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,106,255,0.1) 0%, transparent 70%);
+    bottom: -100px;
+    left: -100px;
+    pointer-events: none;
+    animation: drift 14s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift {
+    from { transform: translate(0,0); }
+    to { transform: translate(60px, -80px); }
+  }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  nav {
+    padding: 28px 0;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .nav-back {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--mid-gray);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s;
+  }
+  .nav-back:hover { color: var(--white); }
+
+  .nav-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .nav-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--attio-purple);
+    letter-spacing: 0.08em;
+    border: 1px solid rgba(124,106,255,0.3);
+    padding: 5px 12px;
+    border-radius: 2px;
+  }
+
+  .nav-contact {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .nav-contact a,
+  .nav-contact span {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--white);
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-contact a:hover {
+    color: var(--attio-light);
+  }
+
+  @media (max-width: 520px) {
+    nav { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .nav-right { align-items: flex-start; }
+    .nav-contact { justify-content: flex-start; }
+  }
+
+  .page-header {
+    padding: 72px 0 56px;
+    border-bottom: 1px solid var(--rule);
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.1s forwards;
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--attio-light);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .eyebrow::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--attio-purple);
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 5vw, 54px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+
+  h1 em { font-style: italic; color: var(--attio-light); }
+
+  .page-sub {
+    font-size: 17px;
+    color: var(--warm-gray);
+    max-width: 560px;
+    line-height: 1.7;
+  }
+
+  .philosophy {
+    padding: 64px 0;
+    border-bottom: 1px solid var(--rule);
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.3s forwards;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--attio-purple);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    margin-bottom: 36px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(24px, 3.5vw, 36px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+
+  h2 em { font-style: italic; color: var(--attio-light); }
+
+  p {
+    color: var(--warm-gray);
+    font-size: 16px;
+    line-height: 1.75;
+    margin-bottom: 16px;
+    max-width: 680px;
+  }
+
+  p strong { color: var(--white); font-weight: 500; }
+
+  .principle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-top: 36px;
+    background: var(--rule);
+  }
+
+  .principle {
+    background: var(--black);
+    padding: 28px;
+    transition: background 0.2s;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .principle:hover { background: rgba(124,106,255,0.04); }
+
+  .principle-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--attio-purple);
+    letter-spacing: 0.12em;
+    margin-bottom: 12px;
+  }
+
+  .principle h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+
+  .principle p {
+    font-size: 13px;
+    margin-bottom: 0;
+    line-height: 1.6;
+  }
+
+  .discovery {
+    padding: 64px 0;
+    border-bottom: 1px solid var(--rule);
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.45s forwards;
+  }
+
+  .question-track {
+    margin-top: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .q-block {
+    padding: 28px 0;
+    border-bottom: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 24px;
+  }
+
+  .q-block:first-child { border-top: 1px solid var(--rule); }
+
+  .q-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--attio-purple);
+    padding-top: 2px;
+  }
+
+  .q-content h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 8px;
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  .q-content p {
+    font-size: 14px;
+    margin-bottom: 0;
+    color: var(--warm-gray);
+  }
+
+  .q-content .intent-tag {
+    display: inline-block;
+    margin-top: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--green);
+    border: 1px solid rgba(74,219,138,0.3);
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .demo-flow {
+    padding: 64px 0;
+    border-bottom: 1px solid var(--rule);
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.6s forwards;
+  }
+
+  .flow-steps {
+    margin-top: 36px;
+    position: relative;
+  }
+
+  .flow-step {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 24px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .flow-step:first-child { border-top: 1px solid var(--rule); }
+
+  .step-marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--attio-purple);
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+
+  .step-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--mid-gray);
+    writing-mode: vertical-rl;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .step-content h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+
+  .step-content p {
+    font-size: 14px;
+    margin-bottom: 10px;
+    line-height: 1.65;
+  }
+
+  .step-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: rgba(124,106,255,0.07);
+    border-left: 2px solid var(--attio-purple);
+    padding: 10px 14px;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .step-note p {
+    font-size: 13px;
+    color: var(--attio-light);
+    margin-bottom: 0;
+    font-style: italic;
+  }
+
+  .objections {
+    padding: 64px 0;
+    border-bottom: 1px solid var(--rule);
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.75s forwards;
+  }
+
+  .obj-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px;
+    margin-top: 36px;
+    background: var(--rule);
+  }
+
+  .obj-row {
+    background: var(--black);
+    padding: 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  .obj-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+
+  .obj-label.red { color: var(--amber); }
+  .obj-label.green { color: var(--green); }
+
+  .obj-row h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--warm-gray);
+    font-style: italic;
+    margin-bottom: 0;
+    line-height: 1.5;
+  }
+
+  .obj-row p {
+    font-size: 14px;
+    margin-bottom: 0;
+    line-height: 1.65;
+  }
+
+  .why-me {
+    padding: 64px 0;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.9s forwards;
+  }
+
+  .closer-box {
+    border: 1px solid rgba(124,106,255,0.25);
+    padding: 40px;
+    background: rgba(124,106,255,0.04);
+    border-radius: 2px;
+    margin-top: 36px;
+  }
+
+  .closer-box p {
+    font-size: 17px;
+    line-height: 1.8;
+    margin-bottom: 0;
+    max-width: 100%;
+  }
+
+  .closer-box p + p { margin-top: 16px; }
+
+  footer {
+    padding: 40px 0;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-back {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--mid-gray);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s;
+    letter-spacing: 0.08em;
+  }
+  .footer-back:hover { color: var(--white); }
+
+  footer span {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--mid-gray);
+    letter-spacing: 0.06em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 640px) {
+    .principle-grid { grid-template-columns: 1fr; }
+    .obj-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<div class="container">
+  <nav>
+    <a href="index.html" class="nav-back">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13 8H3M8 3L3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to overview
+    </a>
+    <div class="nav-right">
+      <span class="nav-tag">Jeff Wallace, Attio AE</span>
+      <div class="nav-contact">
+        <a href="mailto:jeffwallace00@gmail.com">jeffwallace00@gmail.com</a>
+        <span>310.339.4894</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="eyebrow">Mock demo exercise prep</div>
+    <h1>How I'd run<br>the <em>Attio demo.</em></h1>
+    <p class="page-sub">
+      This isn't a script. It's how I think. Discovery first, always. The demo only earns its place if what I'm showing reflects what the prospect actually said.
+    </p>
+  </div>
+
+  <div class="philosophy">
+    <div class="section-label">Core philosophy</div>
+    <h2>The demo is the <em>easy part.</em></h2>
+    <p>
+      Most AEs lose deals before the demo starts. They do a 5-minute discovery, then spend 45 minutes showing features that have nothing to do with what the prospect told them. The prospect nods along. Nothing sticks. The deal dies in "evaluation."
+    </p>
+    <p>
+      <strong>My philosophy:</strong> the demo is a mirror. It reflects back what the prospect told me in discovery, in their words, using their data (or a scenario that feels like theirs). If I've done discovery well, the demo almost sells itself.
+    </p>
+
+    <div class="principle-grid">
+      <div class="principle">
+        <div class="principle-num">01</div>
+        <h3>Pain before product</h3>
+        <p>I never open the product until I've confirmed a specific, quantified pain. "We waste time" is not a pain. "Two people spend Friday afternoon reconciling HubSpot and our spreadsheet" is a pain. I want to hear three or four business problems named out loud before I demo anything.</p>
+      </div>
+      <div class="principle">
+        <div class="principle-num">02</div>
+        <h3>Their words, not my features</h3>
+        <p>When I build the deck, every screen gets audited against the discovery notes. If I can't tie a slide back to a specific sentence the prospect said, it doesn't make the cut. The demo gets built around their language, not mine, before I ever get on the call.</p>
+      </div>
+      <div class="principle">
+        <div class="principle-num">03</div>
+        <h3>Do the last thing first</h3>
+        <p>Show the end result first, before showing how to get there. Start with the invoice, the report, the insight. Then peel back the layers. I've seen AEs do this backwards for years. They walk through the workflow step by step and lose the room after a few minutes.</p>
+      </div>
+      <div class="principle">
+        <div class="principle-num">04</div>
+        <h3>One champion, not a room</h3>
+        <p>I identify who owns the CRM decision and feels the pain daily, usually the Head of RevOps or the GTM lead. I build the demo for them first. Executives follow when the operator is sold. End users are won in implementation, not in the sales cycle.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="discovery">
+    <div class="section-label">Discovery framework</div>
+    <h2>The questions I'd ask<br><em>before showing anything.</em></h2>
+    <p>
+      For an Attio prospect, the ICP is a GTM team at a high-growth company that has outpaced their current CRM. The discovery is about surfacing exactly where the friction lives, and getting the prospect to say it out loud before I touch the product. Every question below is designed to either quantify pain or qualify out.
+    </p>
+
+    <div class="question-track">
+      <div class="q-block">
+        <div class="q-num">Q1</div>
+        <div class="q-content">
+          <h3>"What's the CRM frustration you wish you'd solved six months ago?"</h3>
+          <p>This opens with urgency, not curiosity. I want them talking about regret, not hypothetical improvements. If they struggle to name something, the pain isn't real enough to drive a deal. If they name it fast, I've found the thread I'm pulling on for the rest of the call.</p>
+          <span class="intent-tag">Urgency framing</span>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-num">Q2</div>
+        <div class="q-content">
+          <h3>"Walk me through how a deal gets logged today, from first touch to close."</h3>
+          <p>I want a long answer, not a summary. Where does the workflow break? Where do they hesitate? Where does "we sort of do it differently depending on the rep" show up? That hesitation is the sound of a process Attio would fix.</p>
+          <span class="intent-tag">Surface the real workflow</span>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-num">Q3</div>
+        <div class="q-content">
+          <h3>"Where does your team actually live, inside the CRM or somewhere else?"</h3>
+          <p>The answer is almost always "somewhere else." Notion. Spreadsheets. Slack. Google Docs. This one question validates Attio's entire reason for existing without me having to say it.</p>
+          <span class="intent-tag">Expose the workaround stack</span>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-num">Q4</div>
+        <div class="q-content">
+          <h3>"What's the ripple effect of that on the business?"</h3>
+          <p>Missed deals. Onboarding ramp dragging from 90 days to 180. Forecasts that leadership stopped trusting. Reps quitting because the tooling is worse than their last job. I need the prospect to say the downstream cost out loud, because that's the number that will justify the purchase.</p>
+          <span class="intent-tag">Quantify impact</span>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-num">Q5</div>
+        <div class="q-content">
+          <h3>"Where does fixing this rank against everything else on your plate right now?"</h3>
+          <p>This is the qualification moment. If it's not top three, it's not a deal. If it's top five, it might be. Below that and I need to either qualify out or surface a different pain that actually is top three. No ego about this question. I'd rather know now than waste a month on an evaluation nobody's going to sign.</p>
+          <span class="intent-tag">Qualification</span>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-num">Q6</div>
+        <div class="q-content">
+          <h3>"Who else on your team would feel this if we fixed it, and should be in the next conversation?"</h3>
+          <p>Champion identification and buying committee in one question. The phrasing matters. "Should be in the next conversation" frames it as a natural progression, not a demand for more meetings. Their answer tells me how buying decisions actually get made here.</p>
+          <span class="intent-tag">Champion + committee</span>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-num">Q7</div>
+        <div class="q-content">
+          <h3>"If your CRM disappeared tomorrow and you had to rebuild from scratch, what would you actually need it to do?"</h3>
+          <p>This reframes the conversation from "what's wrong with what we have" to "what does good actually look like." Sets up the demo as a response to their own vision instead of a pitch for mine.</p>
+          <span class="intent-tag">Define their ideal state</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-flow">
+    <div class="section-label">Mock demo structure</div>
+    <h2>How the demo <em>actually runs.</em></h2>
+    <p>
+      A realistic scenario I'd prepare for: 30 minutes, a GTM lead or Head of RevOps, team living in spreadsheets alongside HubSpot. Here's how I'd structure it.
+    </p>
+
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="step-marker">
+          <div class="step-dot"></div>
+          <div class="step-time">0 to 5 min</div>
+        </div>
+        <div class="step-content">
+          <h3>Restate what they told me</h3>
+          <p>Before touching the product, I restate what I heard in discovery. A crisp summary of their business issue, the problems driving it, and the specific capabilities they said they need. "You mentioned your team logs deals in HubSpot but the real pipeline lives in a spreadsheet your ops person maintains. I want to make sure I'm showing you things that are relevant to that. Is that still the right thing to focus on?"</p>
+          <div class="step-note">
+            <p>This is not small talk. It signals I listened. It reactivates their pain. It creates permission to be specific instead of broad.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="step-marker">
+          <div class="step-dot"></div>
+          <div class="step-time">5 to 12 min</div>
+        </div>
+        <div class="step-content">
+          <h3>Do the last thing first, show the outcome</h3>
+          <p>This is the move most AEs get wrong. Instead of walking through Attio step by step, I show them the end result. A clean pipeline view. A dashboard that would answer the question their current system can't. The thing they wish they had. Then I work backwards to show how it got there.</p>
+          <div class="step-note">
+            <p>Example: "Here's what your pipeline looks like in Attio, fully reconciled, every deal tagged, every stage clear." Pause. Let it land. Then: "Want to see how it got that way?"</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="step-marker">
+          <div class="step-dot"></div>
+          <div class="step-time">12 to 20 min</div>
+        </div>
+        <div class="step-content">
+          <h3>Ask Attio, let the product talk</h3>
+          <p>This is where I let the AI demo itself. I run a query that maps directly to something they said in discovery. If they said "we never know what stage deals are actually in," I ask Attio exactly that, in plain language, and show them the answer in seconds. The contrast to Salesforce reports or Einstein isn't something I need to say. They feel it.</p>
+          <div class="step-note">
+            <p>Peel back the layers only as they ask questions. Don't volunteer depth. Let their curiosity drive the drill-down.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="step-marker">
+          <div class="step-dot"></div>
+          <div class="step-time">20 to 26 min</div>
+        </div>
+        <div class="step-content">
+          <h3>Mental contrast, let them sell themselves</h3>
+          <p>The single best post-demo question I know: "How does this compare to how you're doing it today?" That's the mental contrast moment. It forces them to voice the gap between where they are and where they could be. They sell themselves. If I've done the first 20 minutes right, this is where the deal starts closing itself.</p>
+          <div class="step-note">
+            <p>Follow-up: "To what extent do you see this solving the reconciliation problem you mentioned earlier?" Their answer tells me if I hit the mark or missed it.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="step-marker">
+          <div class="step-dot"></div>
+          <div class="step-time">26 to 30 min</div>
+        </div>
+        <div class="step-content">
+          <h3>Next step, not follow-up</h3>
+          <p>Before the call ends, I land a specific date and agenda for the next conversation. Not "I'll send you some resources." I never end a meeting without knowing the what, who, and why of the next step. "What would make it worthwhile to bring in one or two other people from your team for a second conversation? Who would that be?" That reveals the real buying committee and earns the next meeting.</p>
+          <div class="step-note">
+            <p>Every call ends with a committed next step or a clean disqualification. No "maybe" in between.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="objections">
+    <div class="section-label">Objection handling</div>
+    <h2>The objections I expect<br>and how I'd <em>respond.</em></h2>
+    <p>
+      My rule: when in doubt, ask a question. The goal isn't to "overcome" an objection, it's to understand what's underneath it. Every response below starts by surfacing the real concern, not rebutting the surface one.
+    </p>
+
+    <div class="obj-grid">
+      <div class="obj-row">
+        <div>
+          <div class="obj-label red">Objection</div>
+          <h3>"We just renewed our Salesforce contract."</h3>
+        </div>
+        <div>
+          <div class="obj-label green">Response</div>
+          <p>"Help me understand, what would it take for you to walk away at your next renewal?" That's the real question. Renewal isn't commitment, it's momentum. Every team I've seen switch had this exact objection 12 months before they moved. Most teams renegotiate to shorter renewal terms while they evaluate alternatives. That's the leverage play most AEs don't think to offer, and it's the reason the Salesforce renewal feels permanent when it isn't.</p>
+        </div>
+      </div>
+      <div class="obj-row">
+        <div>
+          <div class="obj-label red">Objection</div>
+          <h3>"We're a small team, we don't need something this sophisticated."</h3>
+        </div>
+        <div>
+          <div class="obj-label green">Response</div>
+          <p>"Let me push back for a second. The teams that struggle most with CRM adoption aren't the ones who bought simple tools and outgrew them. They're the ones who bought enterprise complexity at 10 people and couldn't unwind it when they grew. What does your team look like in 18 months? If the answer involves more reps, more handoffs, more data flowing in, the question isn't whether you need it now. It's whether you want to migrate later, under pressure, while hitting quota."</p>
+        </div>
+      </div>
+      <div class="obj-row">
+        <div>
+          <div class="obj-label red">Objection</div>
+          <h3>"The AI features sound cool, but we don't really trust AI for sales data."</h3>
+        </div>
+        <div>
+          <div class="obj-label green">Response</div>
+          <p>"That's a fair reaction to most AI in CRM, it's been overpromised for two years. Help me understand what specifically worries you. Is it accuracy, is it control, or is it your data going somewhere you can't see?" Their answer tells me which path to take. Attio's AI isn't generating your forecasts or scoring leads autonomously. It's letting you ask questions about your own data in plain language and get accurate answers back. You're in full control of what the data says. The AI just makes it accessible.</p>
+        </div>
+      </div>
+      <div class="obj-row">
+        <div>
+          <div class="obj-label red">Objection</div>
+          <h3>"We need to think about it."</h3>
+        </div>
+        <div>
+          <div class="obj-label green">Response</div>
+          <p>This is the deal killer, and it almost always means something specific the prospect won't say out loud. My response: "That's completely fair. Before we end the call though, can I ask what specifically you need to think about? Is it fit, is it timing, is it budget, is it a stakeholder you need to bring in? Because if I know which one, I can help make that conversation easier for you, or at least get out of your way faster." The goal isn't to pressure them. It's to force specificity so they're not just stalling.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="why-me">
+    <div class="section-label">The honest case</div>
+    <h2>Why this isn't<br>just another <em>application.</em></h2>
+
+    <div class="closer-box">
+      <p>
+        I've been in the exact room Attio is selling into. I know what a GTM leader looks like when they're embarrassed to show their CRM to a new hire. I know what it sounds like when an ops person explains "the spreadsheet" to a sales manager who's been there for 90 days.
+      </p>
+      <p>
+        <strong>I didn't read about that frustration. I managed pipeline in it for 14 years.</strong> That's not a credential. It's a sales advantage. The first time a prospect says "our data is a mess," I don't have to fake empathy. I lived it, and I know exactly what to show them next.
+      </p>
+      <p>
+        Attio is at the moment where the product is proven but the sales motion is still being written. That's the moment I'm built for. I've done this at Zillow before the market knew proptech was a category. I want to help do it here before everyone knows AI-native CRM is a category.
+      </p>
+    </div>
+  </div>
+
+  <footer>
+    <a href="index.html" class="footer-back">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13 8H3M8 3L3 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to overview
+    </a>
+    <span>Jeff Wallace, jeffwallace00@gmail.com, 310-339-4894</span>
+  </footer>
+</div>
+
+</body>
+</html>
